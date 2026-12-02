@@ -34,3 +34,43 @@ After a successful login, the persisted record is available as:
 JSON.parse(localStorage.getItem("auth"));
 // { state: { token: "test-token", username: "admin" }, version: 0 }
 ```
+
+## Testing the chat page
+
+Seed the store the same way, then render `/` through `renderApp`. The chat page fetches `GET /api/v1/channels` and `GET /api/v1/messages`. Setup starts MSW with `onUnhandledRequest: "error"`, so those routes need handlers before any chat test (including the existing "user with a saved token opens the chat page") will pass.
+
+Add resolvers and handlers in `__tests__/mocks/handlers.js`:
+
+```js
+export const channelsResolver = vi.fn();
+
+export const channelsHandler = http.get("*/api/v1/channels", ({ request }) => {
+  channelsResolver(request.headers.get("Authorization"));
+  return HttpResponse.json([
+    { id: "1", name: "general", removable: false },
+    { id: "2", name: "random", removable: true },
+  ]);
+});
+
+export const messagesHandler = http.get("*/api/v1/messages", () =>
+  HttpResponse.json([
+    {
+      id: "10",
+      body: "hello",
+      channelId: "1",
+      username: "admin",
+      removable: true,
+    },
+  ]),
+);
+
+export const handlers = [loginHandler, channelsHandler, messagesHandler];
+```
+
+`channelsResolver` captures the `Authorization` header, so a test can assert that the token was sent:
+
+```jsx
+expect(channelsResolver).toHaveBeenCalledWith("Bearer test-token");
+```
+
+To return an error for a single test, override with `server.use(...)` as the invalid-login test already does.
