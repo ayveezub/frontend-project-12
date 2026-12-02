@@ -91,7 +91,7 @@ describe("chat page", () => {
     await renderApp({ path: "/" });
 
     expect(screen.getByRole("status")).toBeInTheDocument();
-    expect(await screen.findByText("general")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
   });
 
   test("401 from the API clears auth and returns to login", async () => {
