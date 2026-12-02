@@ -14,11 +14,12 @@ export const useChannels = () => {
   });
 };
 
-export const useMessages = () => {
+export const useMessages = (channelId) => {
   const token = useAuthStore((s) => s.token);
   return useQuery({
     queryKey: ["messages"],
     queryFn: () => request("/messages", { token }),
     enabled: Boolean(token),
+    select: (data) => data.filter((message) => message.channelId === channelId),
   });
 };

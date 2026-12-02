@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, test } from "vitest";
 
 import { useAuthStore } from "../src/store/authStore.js";
+import { useChatStore } from "../src/store/chatStore.js";
 import renderApp from "./helpers/renderApp.jsx";
 import { channelsResolver, messagesResolver } from "./mocks/handlers.js";
 import { server } from "./mocks/server.js";
@@ -15,6 +16,7 @@ describe("chat page", () => {
     // setState goes through persist and writes to localStorage,
     // so clear the storage after the store has been reset.
     useAuthStore.setState({ token: null, username: null });
+    useChatStore.setState({ currentChannelId: null });
     localStorage.clear();
   });
 
